@@ -172,7 +172,7 @@
     wq = log --raw --no-merges -n 1
 
     # pull-request: force push to new/existing remote branch with the same name
-    pr = !git push origin $(git rev-parse --abbrev-ref HEAD) --force-with-lease
+    pr = !git push origin HEAD:$(git rev-parse --abbrev-ref HEAD) --force-with-lease
 
 [format]
     pretty = format:\"%C(33)%ad%Creset %C(136)%H%C(70)%d%Creset%n%C(33)Author: %C(162)%an <%ae>%Creset%n%C(33)Commit: %C(162)%cn <%ce>%Creset%n%n    %C(33)%s%Creset%n%n%b\"
