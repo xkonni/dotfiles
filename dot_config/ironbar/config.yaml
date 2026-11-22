@@ -12,9 +12,78 @@ center:
 - type: music
 
 end:
-- type: label
-  name: zmk-battery
-  label: '#zbb_text'
+- type: custom
+  name: zmk-bar
+  bar:
+    - type: button
+      name: zb-bar-button
+      class: zb-bar-button
+      on_click: popup:toggle
+      widgets:
+        - type: label
+          name: zb-keyboard-0
+          class: zb-keyboard
+          show_if: '#zb_keyboard_0_visible'
+          label: '#zb_keyboard_0_name'
+        - type: label
+          name: zb-level-0
+          class: zb-slot
+          show_if: '#zb_level_0_visible'
+          label: '#zb_level_0_label'
+        - type: label
+          name: zb-level-1
+          class: zb-slot
+          show_if: '#zb_level_1_visible'
+          label: '#zb_level_1_label'
+        - type: label
+          name: zb-keyboard-1
+          class: zb-keyboard
+          show_if: '#zb_keyboard_1_visible'
+          label: '#zb_keyboard_1_name'
+        - type: label
+          name: zb-level-2
+          class: zb-slot
+          show_if: '#zb_level_2_visible'
+          label: '#zb_level_2_label'
+        - type: label
+          name: zb-level-3
+          class: zb-slot
+          show_if: '#zb_level_3_visible'
+          label: '#zb_level_3_label'
+  popup:
+    - type: box
+      orientation: vertical
+      widgets:
+        - type: label
+          name: zb-detail-keyboard-0
+          class: zb-detail-name
+          show_if: '#zb_keyboard_0_visible'
+          label: '#zb_keyboard_0_name'
+        - type: label
+          name: zb-detail-0
+          class: zb-detail
+          show_if: '#zb_level_0_visible'
+          label: '#zb_level_0_label'
+        - type: label
+          name: zb-detail-1
+          class: zb-detail
+          show_if: '#zb_level_1_visible'
+          label: '#zb_level_1_label'
+        - type: label
+          name: zb-detail-keyboard-1
+          class: zb-detail-name
+          show_if: '#zb_keyboard_1_visible'
+          label: '#zb_keyboard_1_name'
+        - type: label
+          name: zb-detail-2
+          class: zb-detail
+          show_if: '#zb_level_2_visible'
+          label: '#zb_level_2_label'
+        - type: label
+          name: zb-detail-3
+          class: zb-detail
+          show_if: '#zb_level_3_visible'
+          label: '#zb_level_3_label'
 - type: notifications
   on_click_right: swaync-client -C
 - type: battery

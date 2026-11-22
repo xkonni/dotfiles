@@ -429,7 +429,8 @@ scale slider {
     padding-right:4px;
 }
 
-#zmk-battery {
+
+#zmk-bar {
     margin-left: 4px;
     padding-left: 4px;
     padding-right: 4px;
@@ -438,14 +439,121 @@ scale slider {
     transition: all 0.5s;
     transition-timing-function: ease;
     color: @srcery-bright-white;
-    /* the 2px blue line on top */
+    /* the 2px blue line on top, like the other modules */
     box-shadow: inset 0px 2px 0px 0px @srcery-blue;
 }
 
-#zmk-battery:hover {
-    /* keep the line visible on top of the fill */
+#zmk-bar:hover {
     box-shadow:
         inset 0px 2px 0px 0px @srcery-blue,
         inset 0px 35px 0px 0px @srcery-bright-blue;
     color: @srcery-black;
+}
+
+#zb-bar-button {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.zb-keyboard {
+    margin-left: 8px;
+    color: @srcery-bright-white;
+    font-weight: bold;
+}
+
+.zb-slot {
+    margin-left: 6px;
+    margin-right: 6px;
+    font-family: "CaskaydiaCove Nerd Font Mono", "Font Awesome 6 Free", monospace;
+    font-size: 13px;
+}
+
+/* Bigger popup with breathing room around every row. */
+#popup-zmk-bar {
+    background-color: @srcery-xgray2;
+    border: 1px solid @srcery-xgray5;
+    border-radius: .4em;
+    padding: 12px;
+    min-width: 240px;
+}
+
+.zb-detail-name {
+    margin: 8px 6px 4px 6px;
+    color: @srcery-bright-white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.zb-detail {
+    margin: 4px 6px;
+    padding: 4px 8px;
+    min-width: 200px;
+    border-radius: .4em;
+    background-color: @srcery-xgray1;
+    color: @srcery-bright-white;
+    font-family: "CaskaydiaCove Nerd Font Mono", "Font Awesome 6 Free", monospace;
+    font-size: 16px;
+}
+
+/* Bar values carry the battery color. */
+#zmk-bar.zb-level-0-good #zb-level-0,
+#zmk-bar.zb-level-1-good #zb-level-1,
+#zmk-bar.zb-level-2-good #zb-level-2,
+#zmk-bar.zb-level-3-good #zb-level-3 {
+    color: @srcery-green;
+}
+
+#zmk-bar.zb-level-0-warn #zb-level-0,
+#zmk-bar.zb-level-1-warn #zb-level-1,
+#zmk-bar.zb-level-2-warn #zb-level-2,
+#zmk-bar.zb-level-3-warn #zb-level-3 {
+    color: @srcery-yellow;
+}
+
+#zmk-bar.zb-level-0-low #zb-level-0,
+#zmk-bar.zb-level-1-low #zb-level-1,
+#zmk-bar.zb-level-2-low #zb-level-2,
+#zmk-bar.zb-level-3-low #zb-level-3 {
+    color: @srcery-red;
+}
+
+#zmk-bar.zb-level-0-offline #zb-level-0,
+#zmk-bar.zb-level-1-offline #zb-level-1,
+#zmk-bar.zb-level-2-offline #zb-level-2,
+#zmk-bar.zb-level-3-offline #zb-level-3 {
+    color: @srcery-bright-black;
+}
+
+/* Popup rows are fully colored: background and text change together. */
+#popup-zmk-bar.zb-level-0-good #zb-detail-0,
+#popup-zmk-bar.zb-level-1-good #zb-detail-1,
+#popup-zmk-bar.zb-level-2-good #zb-detail-2,
+#popup-zmk-bar.zb-level-3-good #zb-detail-3 {
+    background-color: @srcery-green;
+    color: @srcery-black;
+}
+
+#popup-zmk-bar.zb-level-0-warn #zb-detail-0,
+#popup-zmk-bar.zb-level-1-warn #zb-detail-1,
+#popup-zmk-bar.zb-level-2-warn #zb-detail-2,
+#popup-zmk-bar.zb-level-3-warn #zb-detail-3 {
+    background-color: @srcery-yellow;
+    color: @srcery-black;
+}
+
+#popup-zmk-bar.zb-level-0-low #zb-detail-0,
+#popup-zmk-bar.zb-level-1-low #zb-detail-1,
+#popup-zmk-bar.zb-level-2-low #zb-detail-2,
+#popup-zmk-bar.zb-level-3-low #zb-detail-3 {
+    background-color: @srcery-red;
+    color: @srcery-bright-white;
+}
+
+#popup-zmk-bar.zb-level-0-offline #zb-detail-0,
+#popup-zmk-bar.zb-level-1-offline #zb-detail-1,
+#popup-zmk-bar.zb-level-2-offline #zb-detail-2,
+#popup-zmk-bar.zb-level-3-offline #zb-detail-3 {
+    background-color: @srcery-bright-black;
+    color: @srcery-bright-white;
 }
