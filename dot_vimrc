@@ -49,3 +49,4 @@ source ~/.vim/settings/fzf.vim
 source ~/.vim/settings/indentLine.vim
 source ~/.vim/settings/vim-tmux-navigator.vim
 source ~/.vim/settings/yazi.vim
+source ~/.vim/settings/gitsigns.vim
