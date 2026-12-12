@@ -20,42 +20,48 @@ function pprint() {
     print
 }
 # heading/list helpers: hX = section header, lX = list item at matching indent
-_colors=(4 5 6 29 57)
-_h1() { pprint ${_colors[1]}    "›› $1" "${@:2}" }
-_h2() { pprint ${_colors[2]}    "  ›› $1" "${@:2}" }
-_h3() { pprint ${_colors[3]} "    ›› $1" "${@:2}" }
-_h4() { pprint ${_colors[4]}    "      ›› $1" "${@:2}" }
-_l1() { pprint ${_colors[2]}      "- $1" "${@:2}" }
-_l2() { pprint ${_colors[3]} "  - $1" "${@:2}" }
-_l3() { pprint ${_colors[4]}    "    - $1" "${@:2}" }
-_l4() { pprint ${_colors[5]}    "      - $1" "${@:2}" }
+_hcolors=(4 5 6 29 57)
+_lcolors=(12 13 14 36 99)
+_h1() { pprint bold:${_hcolors[1]}    "›› $1" "${@:2}" }
+_h2() { pprint bold:${_hcolors[2]}    "  ›› $1" "${@:2}" }
+_h3() { pprint bold:${_hcolors[3]} "    ›› $1" "${@:2}" }
+_h4() { pprint bold:${_hcolors[4]}    "      ›› $1" "${@:2}" }
+_l1() { pprint ${_lcolors[1]}      "- $1" "${@:2}" }
+_l2() { pprint ${_lcolors[2]} "  - $1" "${@:2}" }
+_l3() { pprint ${_lcolors[3]}    "    - $1" "${@:2}" }
+_l4() { pprint ${_lcolors[4]}    "      - $1" "${@:2}" }
 # error
-_he1() { pprint red "›› $1" "${@:2}" }
-_he2() { pprint red "  ›› $1" "${@:2}" }
-_he3() { pprint red "    ›› $1" "${@:2}" }
-_he4() { pprint red "      ›› $1" "${@:2}" }
+_he1() { pprint bold:red "›› $1" "${@:2}" }
+_he2() { pprint bold:red "  ›› $1" "${@:2}" }
+_he3() { pprint bold:red "    ›› $1" "${@:2}" }
+_he4() { pprint bold:red "      ›› $1" "${@:2}" }
 _le1() { pprint red "- $1" "${@:2}" }
 _le2() { pprint red "  - $1" "${@:2}" }
 _le3() { pprint red "    - $1" "${@:2}" }
 _le4() { pprint red "      - $1" "${@:2}" }
 # warning
-_hw1() { pprint yellow "›› $1" "${@:2}" }
-_hw2() { pprint yellow "  ›› $1" "${@:2}" }
-_hw3() { pprint yellow "    ›› $1" "${@:2}" }
-_hw4() { pprint yellow "      ›› $1" "${@:2}" }
+_hw1() { pprint bold:yellow "›› $1" "${@:2}" }
+_hw2() { pprint bold:yellow "  ›› $1" "${@:2}" }
+_hw3() { pprint bold:yellow "    ›› $1" "${@:2}" }
+_hw4() { pprint bold:yellow "      ›› $1" "${@:2}" }
 _lw1() { pprint yellow "- $1" "${@:2}" }
 _lw2() { pprint yellow "  - $1" "${@:2}" }
 _lw3() { pprint yellow "    - $1" "${@:2}" }
 _lw4() { pprint yellow "      - $1" "${@:2}" }
 # success
-_hs1() { pprint green "›› $1" "${@:2}" }
-_hs2() { pprint green "  ›› $1" "${@:2}" }
-_hs3() { pprint green "    ›› $1" "${@:2}" }
-_hs4() { pprint green "      ›› $1" "${@:2}" }
+_hs1() { pprint bold:green "›› $1" "${@:2}" }
+_hs2() { pprint bold:green "  ›› $1" "${@:2}" }
+_hs3() { pprint bold:green "    ›› $1" "${@:2}" }
+_hs4() { pprint bold:green "      ›› $1" "${@:2}" }
 _ls1() { pprint green "- $1" "${@:2}" }
 _ls2() { pprint green "  - $1" "${@:2}" }
 _ls3() { pprint green "    - $1" "${@:2}" }
 _ls4() { pprint green "      - $1" "${@:2}" }
+# prompt (no newline, orange — for interactive [Y/n] questions)
+_hp1() { print -Pn "%B%F{214}›› $1%f%b " }
+_hp2() { print -Pn "%B%F{214}  ›› $1%f%b " }
+_hp3() { print -Pn "%B%F{214}    ›› $1%f%b " }
+_hp4() { print -Pn "%B%F{214}      ›› $1%f%b " }
 
 # ohmyzsh
 alias omr='omz reload'
@@ -125,6 +131,44 @@ alias gllp='git log --date=short -n 5 --patch'
 alias gpl='git pull'
 alias gs='git status'
 alias gss='git status -s'
+function gre() {
+  git remote update || return 1
+  local b
+  b=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | awk -F/ '{print $NF}')
+  [[ -z $b ]] && { git show-ref -q --verify refs/remotes/origin/main 2>/dev/null && b=main || b=master }
+  git rebase "origin/$b"
+}
+alias gb='git for-each-ref --sort=-committerdate refs/heads/ --color=always --format="%(HEAD) %(committerdate:short)  %(color:dim)%(objectname:short)%(color:reset)  %(align:45,left)%(if)%(HEAD)%(then)%(color:bold green)%(else)%(color:green)%(end)%(refname:short)%(color:reset)%(end)  %(contents:subject)"'
+alias gbr='git for-each-ref --sort=-committerdate refs/remotes/ --color=always --format="  %(committerdate:short)  %(color:dim)%(objectname:short)%(color:reset)  %(align:45,left)%(color:blue)%(refname:short)%(color:reset)%(end)  %(contents:subject)"'
+function gbc() {
+  local force=0
+  [[ $1 == -f ]] && force=1
+
+  local current
+  current=$(git symbolic-ref --short HEAD 2>/dev/null) || { echo "not a git repo" >&2; return 1 }
+
+  local default
+  default=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | awk -F/ '{print $NF}')
+  [[ -z $default ]] && { git show-ref -q --verify refs/remotes/origin/main 2>/dev/null && default=main || default=master }
+
+  local branch deleted=0
+  while IFS= read -r branch; do
+    branch=${branch:2}
+    [[ -z $branch || $branch == $current || $branch == $default ]] && continue
+    git branch -d "$branch" && (( deleted++ ))
+  done < <(git branch --merged "$default" 2>/dev/null | grep -v '^[*+]')
+  (( deleted )) && echo "Deleted $deleted merged branch(es)."
+
+  (( force )) || return 0
+  local reply
+  while IFS= read -r branch; do
+    branch=${branch:2}
+    [[ -z $branch || $branch == $current || $branch == $default ]] && continue
+    printf "Delete unmerged '%s'? [Y/n] " "$branch" >/dev/tty
+    read -r reply </dev/tty
+    [[ ${reply:-Y} =~ ^[Yy] ]] && git branch -D "$branch"
+  done < <(git branch --no-merged "$default" 2>/dev/null | grep -v '^[*+]')
+}
 
 # gemini
 alias gm='pushd ~/workspace/gemini; gemini; popd'
@@ -259,9 +303,11 @@ fi
 {{ if eq .chezmoi.os "darwin" -}}
 alias -g CP='| pbcopy'
 alias PS='pbpaste'
+alias pwdc='pwd | pbcopy'
 {{ else if eq .chezmoi.os "linux" -}}
 alias -g CP='| wl-copy'
 alias PS='wl-paste'
+alias pwdc='pwd | wl-copy'
 {{ end -}}
 function CPF() {
     cat $1 CP
