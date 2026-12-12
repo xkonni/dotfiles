@@ -14,8 +14,8 @@ set $down j
 set $up k
 set $right l
 # Your preferred terminal emulator
-set $term foot
-set $term_cmd foot -T float
+set $term ghostty
+set $term_cmd ghostty --title float -e
 set $background $HOME/.config/wallpaper.jpg
 set $brightness_cmd $HOME/.config/sway/bin/sway_brightness
 set $output_cmd $HOME/.local/bin/swayout
@@ -185,15 +185,17 @@ bindsym --locked XF86AudioLowerVolume exec $volume_cmd decrease
 bindsym --locked XF86AudioMute exec $volume_cmd mute
 
 #
-## CUT / COPY / PASTE / UNDO
+# ## CUT / COPY / PASTE / UNDO
 bindsym $cmd+c exec sh -c '\
-    if [ "$(swaymsg -t get_tree | jq -r ".. | select(.focused? == true).app_id")" = "foot" ]; then \
+    app_id="$(swaymsg -t get_tree | jq -r ".. | select(.focused? == true).app_id")"; \
+    if [ "$app_id" = "foot" ] || [ "$app_id" = "com.mitchellh.ghostty" ]; then \
         wtype -M ctrl -M shift c -m shift -m ctrl; \
     else \
         wtype -M ctrl c -m ctrl; \
     fi'
 bindsym $cmd+v exec sh -c '\
-    if [ "$(swaymsg -t get_tree | jq -r ".. | select(.focused? == true).app_id")" = "foot" ]; then \
+    app_id="$(swaymsg -t get_tree | jq -r ".. | select(.focused? == true).app_id")"; \
+    if [ "$app_id" = "foot" ] || [ "$app_id" = "com.mitchellh.ghostty" ]; then \
         wtype -M ctrl -M shift v -m shift -m ctrl; \
     else \
         wtype -M ctrl v -m ctrl; \
