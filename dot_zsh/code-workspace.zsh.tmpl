@@ -50,6 +50,22 @@ alias cws='cw status'
 alias cwg='cw grep'
 alias cwa='cw activate'
 
+function _cw_abbrev_expand() {
+  # given a query and a list of names, return the name whose dash-word initials match query
+  local query="$1"; shift
+  local -a names=("$@") hits=()
+  local name
+  for name in "${names[@]}"; do
+    local -a parts=("${(@s:-:)name}")
+    local abbrev=""
+    local p; for p in "${parts[@]}"; do abbrev+="${p[1]}"; done
+    [[ "$abbrev" == "$query" ]] && hits+=("$name")
+  done
+  (( ${#hits} == 1 )) && { echo "${hits[1]}"; return 0 }
+  (( ${#hits} > 1 )) && { echo "cw: '$query' is ambiguous: ${(j:, :)hits}" >&2; return 1 }
+  return 1
+}
+
 function _cw_fuzzy_repo() {
   local query="$1" idx
   shift
@@ -57,6 +73,13 @@ function _cw_fuzzy_repo() {
   # exact match
   idx=${names[(i)$query]}
   (( idx <= ${#names} )) && { echo "$idx"; return 0 }
+  # abbreviation match (first letters of dash-separated words)
+  local expanded
+  expanded=$(_cw_abbrev_expand "$query" "${names[@]}") 2>/dev/null
+  if [[ -n "$expanded" ]]; then
+    echo "${names[(i)$expanded]}"
+    return 0
+  fi
   # substring match
   local -a hits=()
   for i in {1..${#names}}; do
@@ -94,14 +117,17 @@ function _cw_workspace_file() {
     echo "$abs"
     return 0
   fi
-  local last="${XDG_STATE_HOME:-$HOME/.local/state}/cw/last-workspace"
-  if [[ -f "$last" ]]; then
-    local saved=$(<"$last")
-    if [[ -f "$saved" ]]; then
-      export CODE_WORKSPACE="$saved"
-      echo "$saved"
-      return 0
-    fi
+  local global_file="${XDG_STATE_HOME:-$HOME/.local/state}/cw/global-workspace"
+  local ws
+  if [[ -f "$global_file" ]]; then
+    ws=$(<"$global_file")
+  else
+    ws=~/workspace/metal-api/metal-api.code-workspace
+  fi
+  if [[ -f "$ws" ]]; then
+    export CODE_WORKSPACE="$ws"
+    echo "$ws"
+    return 0
   fi
   return 1
 }
@@ -128,32 +154,63 @@ function cw() {
   case "$cmd" in
 
     activate)
-      local target="$2"
+      local global=0 target="$2"
+      if [[ "$target" == "-g" ]]; then
+        global=1
+        target="${3:-}"
+      fi
       if [[ -z "$target" ]]; then
-        echo "usage: cw activate <name-or-path>"
+        echo "usage: cw activate [-g] <name-or-path>"
         return 1
       fi
       # full path given
       if [[ "$target" == /* ]]; then
-        if [[ ! -f "$target" ]]; then
+        if [[ -d "$target" ]]; then
+          local dirname="${target:t}"
+          local named="$target/$dirname.code-workspace"
+          if [[ -f "$named" ]]; then
+            target="$named"
+          else
+            local -a found=("$target"/*.code-workspace(N))
+            if [[ ${#found} -eq 0 ]]; then
+              echo "cw: no .code-workspace found in $target"
+              return 1
+            fi
+            target="${found[1]}"
+          fi
+        elif [[ ! -f "$target" ]]; then
           echo "cw: file not found: $target"
           return 1
         fi
         export CODE_WORKSPACE="$target"
       else
-        # name relative to ~/workspace
+        # name relative to ~/workspace — workspace file lookup
         local candidate=~/workspace/${target}/${target}.code-workspace
         [[ ! -f "$candidate" ]] && candidate=~/workspace/${target}/*.code-workspace(N[1])
         [[ ! -f "$candidate" ]] && candidate=(~/workspace/${target}/*.code-workspace(N))
         if [[ -z "$candidate" || ! -f "$candidate" ]]; then
-          echo "cw: no .code-workspace found in ~/workspace/$target"
-          return 1
+          if command -v fzf &>/dev/null; then
+            target=$(_cw_activate_names | fzf --prompt="workspace> " --query="$target" --select-1 --height=40% --reverse)
+            [[ -z "$target" ]] && return 0
+            candidate=~/workspace/${target}/${target}.code-workspace
+            [[ ! -f "$candidate" ]] && candidate=(~/workspace/${target}/*.code-workspace(N[1]))
+            if [[ -z "$candidate" || ! -f "$candidate" ]]; then
+              echo "cw: no .code-workspace found in ~/workspace/$target"
+              return 1
+            fi
+          else
+            echo "cw: no .code-workspace found in ~/workspace/$target"
+            return 1
+          fi
         fi
         export CODE_WORKSPACE="$candidate"
       fi
       echo "activated: $CODE_WORKSPACE"
-      local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/cw"
-      mkdir -p "$state_dir" && echo "$CODE_WORKSPACE" > "$state_dir/last-workspace"
+      if (( global )); then
+        local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/cw"
+        mkdir -p "$state_dir" && echo "$CODE_WORKSPACE" > "$state_dir/global-workspace"
+        echo "(global)"
+      fi
       ;;
 
     ls)
@@ -183,7 +240,7 @@ function cw() {
       match=$(_cw_parse_folders "$ws" | awk -F'\t' -v p="$proj" '$1 == p {print $2}')
       if [[ -z "$match" ]]; then
         if command -v fzf &>/dev/null; then
-          proj=$(_cw_parse_folders "$ws" | awk -F'\t' '{print $1}' | fzf --prompt="project> " --query="$proj" --height=40% --reverse)
+          proj=$(_cw_parse_folders "$ws" | awk -F'\t' '{print $1}' | fzf --prompt="project> " --query="$proj" --select-1 --height=40% --reverse)
           [[ -z "$proj" ]] && return 0
           match=$(_cw_parse_folders "$ws" | awk -F'\t' -v p="$proj" '$1 == p {print $2}')
         fi
@@ -312,16 +369,16 @@ function cw() {
       cat <<'EOF'
 cw — code-workspace manager
 
-  cw activate <name>      activate workspace by name (searches ~/workspace/<name>/)
-  cw activate <path>      activate workspace by full path to .code-workspace file
-  cw ls                   list all projects in active workspace
+  cw activate [-g] <name>   activate workspace by name (searches ~/workspace/<name>/)
+                            -g writes as global default (new terminals without a local pick it up)
+  cw activate [-g] <path>   activate workspace by full path to .code-workspace file
+  cw ls                     list all projects in active workspace
   cw grep [-a] [-r repo]... <pattern> [opts]    ripgrep across selected projects
-  cw cd [project]         cd into project directory (or workspace root if omitted)
+  cw cd [project]           cd into project directory (or workspace root if omitted)
   cw status [-a] [-r repo]...                   git status for selected projects
-  cw help                 show this help
+  cw help                   show this help
 
-Active workspace is set via $CODE_WORKSPACE. If unset, auto-detects a
-.code-workspace file in the current directory.
+Active workspace: $CODE_WORKSPACE (local) > global file > metal-api default.
 EOF
       ;;
 
