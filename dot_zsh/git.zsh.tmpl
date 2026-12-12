@@ -1,0 +1,65 @@
+# vim: ft=zsh
+# git tools
+
+function _gt_prune() {
+  local base
+  base=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|.*/||')
+  base="${base:-master}"
+
+  local -a branches=()
+  local b
+
+  # merged into base
+  while IFS= read -r b; do
+    b="${b## }"; b="${b%% }"
+    [[ -n "$b" ]] && branches+=("$b")
+  done < <(git branch --merged "$base" 2>/dev/null | grep -v "^\*\|\s*${base}$\|\s*main$")
+
+  # tracking branch whose remote is gone
+  while IFS= read -r b; do
+    b="${b## }"; b="${b%% *}"
+    [[ -n "$b" && "${branches[(r)$b]}" != "$b" ]] && branches+=("$b")
+  done < <(git branch -vv 2>/dev/null | grep -v '^\*' | grep ': gone]')
+
+  if (( ${#branches} == 0 )); then
+    _hs1 "nothing to prune"
+    return 0
+  fi
+
+  _h1 "branches to prune"
+  for b in "${branches[@]}"; do
+    local info
+    info=$(git branch -vv --list "$b" | grep -o '\[.*\]' | head -1)
+    _l1 "$b" default " $info"
+  done
+
+  local reply
+  printf 'delete all? [Y/n] '
+  read -k1 reply; [[ "$reply" != $'\n' ]] && echo
+  [[ "$reply" =~ '^[Nn]$' ]] && return 0
+
+  for b in "${branches[@]}"; do
+    if git branch -d "$b" 2>/dev/null; then
+      _ls1 "deleted $b"
+    elif git branch -vv --list "$b" | grep -q ': gone]'; then
+      git branch -D "$b" && _ls1 "force-deleted $b" || _le1 "failed: $b"
+    else
+      _le1 "skipped $b — not fully merged"
+    fi
+  done
+}
+
+function gt() {
+  local cmd="${1:-help}"
+  case "$cmd" in
+    prune) _gt_prune ;;
+    help|--help|-h)
+      cat <<'EOF'
+gt — git tools
+
+  gt prune   delete merged and remote-gone local branches
+EOF
+      ;;
+    *) _he1 "unknown command '$cmd'. try: gt help"; return 1 ;;
+  esac
+}

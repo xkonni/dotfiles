@@ -73,7 +73,7 @@
     recent-branches = !git for-each-ref --count=15 --sort=-committerdate refs/heads/ --format='%(refname:short)'
 
     # branch
-    b = for-each-ref --sort=-committerdate refs/heads/ --color=always --format='%(HEAD) %(committerdate:short)  %(color:dim)%(objectname:short)%(color:reset)  %(align:45,left)%(if)%(HEAD)%(then)%(color:bold green)%(else)%(color:green)%(end)%(refname:short)%(color:reset)%(end)  %(contents:subject)'
+    b = branch                          # branch
     br = for-each-ref --sort=-committerdate refs/remotes/ --color=always --format='  %(committerdate:short)  %(color:dim)%(objectname:short)%(color:reset)  %(align:45,left)%(color:blue)%(refname:short)%(color:reset)%(end)  %(contents:subject)'
     bv = "!{ git for-each-ref --sort=-committerdate refs/heads/ --color=always --format='%(HEAD) %(committerdate:short)  %(color:dim)%(objectname:short)%(color:reset)  %(align:45,left)%(if)%(HEAD)%(then)%(color:bold green)%(else)%(color:green)%(end)%(refname:short)%(color:reset)%(end)  %(contents:subject)'; git for-each-ref --sort=-committerdate refs/remotes/ --color=always --format='  %(committerdate:short)  %(color:dim)%(objectname:short)%(color:reset)  %(align:45,left)%(color:blue)%(refname:short)%(color:reset)%(end)  %(contents:subject)'; } | sort -r"
 
