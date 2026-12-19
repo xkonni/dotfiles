@@ -303,11 +303,9 @@ fi
 {{ if eq .chezmoi.os "darwin" -}}
 alias -g CP='| pbcopy'
 alias PS='pbpaste'
-alias pwdc='pwd | pbcopy'
 {{ else if eq .chezmoi.os "linux" -}}
 alias -g CP='| wl-copy'
 alias PS='wl-paste'
-alias pwdc='pwd | wl-copy'
 {{ end -}}
 function CPF() {
     cat $1 CP

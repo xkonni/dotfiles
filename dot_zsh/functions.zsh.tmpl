@@ -45,12 +45,16 @@ function cdb() {
   cd "$(dirname $1)"
 }
 
-# working directory bookmark (~/.wd)
-function cpwd() { pwd >! ~/.wd }
-function ppwd() { [ -e ~/.wd ] && cd "$(cat ~/.wd)" }
-function epwd() { [ -e ~/.wd ] && cat ~/.wd }
-function cp2wd() { [ -e ~/.wd ] && cp "$@" "$(cat ~/.wd)" }
-function mv2wd() { [ -e ~/.wd ] && mv "$@" "$(cat ~/.wd)" }
+# working directory bookmark (~/.local/state/wd)
+{{ if eq .chezmoi.os "darwin" -}}
+function cpwd() { pwd >! ~/.local/state/wd && pwd | pbcopy }
+{{ else if eq .chezmoi.os "linux" -}}
+function cpwd() { pwd >! ~/.local/state/wd && pwd | wl-copy }
+{{ end -}}
+function ppwd() { [ -e ~/.local/state/wd ] && cd "$(cat ~/.local/state/wd)" }
+function epwd() { [ -e ~/.local/state/wd ] && cat ~/.local/state/wd }
+function cp2wd() { [ -e ~/.local/state/wd ] && cp "$@" "$(cat ~/.local/state/wd)" }
+function mv2wd() { [ -e ~/.local/state/wd ] && mv "$@" "$(cat ~/.local/state/wd)" }
 
 # cp/mv with auto-mkdir
 function cpmk() {
